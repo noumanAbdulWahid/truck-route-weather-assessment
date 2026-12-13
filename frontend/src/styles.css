@@ -1,0 +1,155 @@
+@import 'tailwindcss';
+@theme {
+    --font-sans: 'Overpass Variable', sans-serif;
+    --color-ink: #172d38;
+    --color-ocean: #00675e;
+    --color-mist: #eef5f4;
+}
+@layer base {
+    body {
+        @apply bg-mist text-ink text-sm tabular-nums;
+    }
+    button,
+    summary,
+    select {
+        cursor: pointer;
+    }
+    button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+    }
+    :focus-visible {
+        outline: 3px solid #0284c7;
+        outline-offset: 2px;
+    }
+}
+@layer components {
+    .field {
+        @apply block w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base font-normal shadow-xs focus:border-ocean;
+    }
+    .caption {
+        @apply mb-1 block text-sm font-semibold;
+    }
+    .notice {
+        @apply rounded-lg bg-orange-50 p-3 text-sm text-orange-900;
+    }
+    .action {
+        @apply flex min-h-11 items-center justify-center gap-2 rounded-lg bg-ocean px-4 font-bold text-white transition-colors hover:bg-teal-900;
+    }
+}
+.maplibregl-popup-content {
+    color: #172d38;
+    font: 14px/1.5 var(--font-sans);
+    padding: 16px !important;
+}
+.maplibregl-popup-close-button {
+    width: 22px;
+    height: 22px;
+}
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-mist: #16363c;
+    --color-slate-600: #c2d1da;
+    --color-slate-300: #46606f;
+    --color-slate-200: #b4c9d3;
+    --color-red-700: #ffb2aa;
+    --color-purple-800: #d8b4fe;
+    --color-ocean: #087268;
+    body {
+        background: #0c1921;
+        color: #eff7fa;
+    }
+    header {
+        background: #0a171f;
+    }
+    .flyout {
+        background: #132934;
+        color: #f1f7fa;
+        border-color: #46606f;
+        box-shadow: 0 10px 24px #0005;
+    }
+    .menu-row[data-selected] {
+        color: #85f3de;
+        background: #16413f;
+    }
+    .menu-row[data-highlighted],
+    .calendar-day:hover {
+        background: #284758;
+        color: white;
+    }
+    .calendar-day[aria-pressed='true'] {
+        background: #85f3de;
+        color: #0c2527;
+    }
+    .bg-white {
+        background: #12252f;
+    }
+    .field {
+        background: #0c1b24;
+    }
+    .text-ocean,
+    .checkpoint-nav {
+        color: #74e3cf;
+    }
+    [aria-pressed='true'] {
+        border-color: #57c7b7;
+    }
+    .route-choice[aria-pressed='true'] {
+        box-shadow: 0 0 0 1px #57c7b7;
+    }
+    .notice {
+        background: #452916;
+        color: #ffdcad;
+    }
+    .maplibregl-popup-content {
+        background: #12252f;
+        color: white;
+    }
+    .maplibregl-ctrl {
+        color-scheme: light;
+        color: #162832;
+    }
+    :focus-visible {
+        outline-color: #7dd3fc;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .action {
+        transition: none;
+    }
+}
+@layer components {
+    .flyout {
+        @apply rounded-xl border border-slate-300 bg-white p-1.5 shadow-xl;
+    }
+    .menu-row {
+        @apply flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2.5 data-highlighted:bg-mist;
+    }
+    .calendar-day {
+        @apply grid size-9 place-items-center rounded-lg hover:bg-mist aria-pressed:bg-ocean aria-pressed:text-white;
+    }
+    .calendar-day[aria-current='date'] {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+    .field:disabled {
+        cursor: default;
+    }
+}
+.month-control {
+    @apply grid size-9 place-items-center rounded-lg hover:bg-mist;
+}
+.calendar-day {
+    width: min(100%, 2.5rem);
+    height: clamp(2rem, 5dvh, 2.5rem);
+    font-weight: 600;
+}
+.calendar-day:disabled {
+    cursor: default;
+    pointer-events: none;
+    opacity: 0.38;
+    font-weight: 400;
+}
+.checkpoint-nav {
+    @apply flex min-h-10 items-center gap-2 rounded-lg px-3 font-semibold text-ocean enabled:hover:bg-mist disabled:cursor-default disabled:opacity-40;
+}
