@@ -78,7 +78,7 @@ def test_the_calmer_route_is_recommended_even_when_slower():
     stormy_but_fast = straight_route(100, 2)
     calm_but_slow = straight_route(120, 3, longitude=-89.0)
     planned = plan([stormy_but_fast, calm_but_slow], FakeWeather(storm_latitudes={40.5}))
-    assert [route.recommended for route in planned] == [False, True]
+    assert [route.recommended for route in planned] == [True, False]
 
 
 def test_each_stretch_points_at_its_checkpoints_in_the_path():
@@ -108,10 +108,12 @@ def test_three_route_sampling_and_weather_times(spacing, distance):
     weather = FakeWeather()
     roads = [straight_route(distance, hours, -90 + i) for i, hours in enumerate([3, 1, 2])]
     result = plan(roads, weather, every_miles=spacing)
-    assert [r.recommended for r in result] == [False, True, False]
+    assert [r.recommended for r in result] == [True, False, False]
     expected = [*range(0, distance, spacing), distance]
     lookups = []
-    for i, (road, r) in enumerate(zip(roads, result)):
+    assert [r.risk.duration_seconds for r in result] == [3600, 7200, 10800]
+    # Provider lookups still follow the input order.
+    for i, (road, r) in enumerate(zip(roads, [result[2], result[0], result[1]])):
         assert [c.miles_from_start for c in r.checkpoints] == pytest.approx(expected)
         assert r.risk.total_miles == pytest.approx(distance)
         for mile, c in zip(expected, r.checkpoints):
@@ -136,6 +138,6 @@ def test_midpoint_storm_changes_winner_at_truck_eta(spacing):
 
     roads = [straight_route(100, hours) for hours in (2, 3, 4)]
     results = plan(roads, PassingStorm(), every_miles=spacing)
-    assert [r.recommended for r in results] == [False, True, False]
-    assert results[0].risk.miles_at(RiskLevel.SEVERE) == pytest.approx(2 * spacing)
-    assert results[1].risk.average_risk == results[2].risk.average_risk == 0
+    assert [r.recommended for r in results] == [True, False, False]
+    assert results[2].risk.miles_at(RiskLevel.SEVERE) == pytest.approx(2 * spacing)
+    assert results[0].risk.average_risk == results[1].risk.average_risk == 0

@@ -1,3 +1,5 @@
+from itertools import permutations
+
 from trips.risk import RiskLevel, RouteRisk, recommend, score_route
 
 
@@ -132,3 +134,28 @@ def test_reason_for_a_single_route():
 
 def test_reason_when_two_routes_tie_on_everything():
     assert reason_for([route(), route()]) == "Same weather risk and drive time as another route"
+
+
+def test_full_ranking_is_independent_of_provider_order():
+    ranked = [route(moderate=10, minutes=120), route(moderate=30), route(severe=1)]
+    for roads in permutations(ranked):
+        result = recommend(list(roads))
+        assert [roads[i] for i in result.order] == ranked
+        assert result.route is ranked[0]
+        assert "Lowest average" in result.reason
+
+
+def test_blocked_route_follows_even_a_severe_alternative():
+    result = recommend([route(no_travel=1), route(severe=60), route(high=80)])
+    assert result.order == [2, 1, 0]
+
+
+def test_blocked_routes_are_sorted_without_recommending_one():
+    result = recommend([route(no_travel=20), route(no_travel=5), route(no_travel=10)])
+    assert result.order == [1, 2, 0]
+    assert result.route is None
+
+
+def test_numeric_ties_preserve_order_and_use_time_for_second_place():
+    result = recommend([route(severe=1, minutes=90), route(severe=1 + 1e-11), route(severe=1)])
+    assert result.order == [1, 2, 0]

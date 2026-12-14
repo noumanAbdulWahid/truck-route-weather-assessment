@@ -110,7 +110,8 @@ class TripPlanner:
         recommendation = recommend(risks)
 
         planned = []
-        for index, route in enumerate(routes):
+        for index in recommendation.order:
+            route = routes[index]
             risk = risks[index]
             is_best = risk is recommendation.route
             planned.append(

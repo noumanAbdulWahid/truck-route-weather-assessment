@@ -422,3 +422,27 @@ def test_changing_forecast_preserves_hour_order(monkeypatch):
     assert overlay["cells"]
     for cell in overlay["cells"]:
         assert cell["risk_by_hour"] == expected
+
+
+def test_api_returns_ranked_routes_with_matching_paths_and_checkpoints(use_planner):
+    class UnsortedRouting:
+        def truck_routes(self, origin, destination, departure, load_lbs):
+            return [
+                Route(
+                    [
+                        RoutePoint(40, -90, 0, 0),
+                        RoutePoint(40.5, lon, 25, duration // 2),
+                        RoutePoint(41, -90, 50, duration),
+                    ]
+                )
+                for lon, duration in [(-89, 5400), (-91, 7200), (-90, 3600)]
+            ]
+
+    use_planner(UnsortedRouting())
+    routes = post(trip()).json()["routes"]
+    assert [r["recommended"] for r in routes] == [True, False, False]
+    assert [r["duration_seconds"] for r in routes] == [3600, 5400, 7200]
+    for r, lon in zip(routes, [-90, -89, -91], strict=True):
+        assert r["checkpoints"][1]["longitude"] == lon
+        assert r["path"][r["stretches"][0]["last_point"]] == [lon, 40.5]
+        assert bool(r["recommendation_reason"]) == r["recommended"]

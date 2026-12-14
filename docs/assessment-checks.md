@@ -25,7 +25,7 @@ From frontend, run npm ci, npm run check, npm test and npm run build.
 
 ## Rule audit · December 13, 2026
 
-398 backend and 67 frontend tests passed. The backend coverage run exercised 889 statements and 260 branches in trips. The production frontend build passed with a size warning for the map bundle.
+403 backend and 67 frontend tests passed. The backend coverage run exercised 889 statements and 256 branches in trips. The production frontend build passed with a size warning for the map bundle.
 
 | Scenario | Expected result | Test |
 |---|---|---|
@@ -49,6 +49,8 @@ On December 13, 2026 the local frontend used the hosted API. Seattle to Spokane 
 The backend report measures executed statements and branches in trips, excluding tests. It does not measure frontend coverage, external data accuracy, frame rate or every possible provider response. The hosted API runs a separate build. A live check of this backend still requires a server-side TomTom key. Three roads depend on availability. The repository, deployment and 5–10 minute Loom are separate submission checks.
 
 ## Live risk audit · December 13, 2026
+
+These historical route numbers reflect provider order. The current API ranks all alternatives before assigning route numbers.
 
 I tested the hosted API with three requests at whole-hour departures, then checked the results against the local scoring and heatmap code. Each trip returned three alternatives.
 

@@ -167,6 +167,7 @@ RANKING_STEPS = (
 class Recommendation:
     route: RouteRisk | None
     reason: str
+    order: list[int]
 
 
 def score_route(segments: list[tuple[float, RiskLevel]], duration_seconds: int) -> RouteRisk:
@@ -177,35 +178,33 @@ def score_route(segments: list[tuple[float, RiskLevel]], duration_seconds: int) 
 
 
 def recommend(routes: list[RouteRisk]) -> Recommendation:
-    if not any(route.travel_advised for route in routes):
-        return Recommendation(None, "No route recommended for this departure")
-    if len(routes) == 1:
-        return Recommendation(routes[0], "The only truck route found")
+    # Rank before rounding or serializing. Reapply the same tie rules for each place.
+    remaining = list(range(len(routes)))
+    order = []
+    reason = "The only truck route found"
+    while len(remaining) > 1:
+        winner, decision = _best_index(routes, remaining)
+        if not order:
+            reason = decision
+        order.append(winner)
+        remaining.remove(winner)
+    order.extend(remaining)
+    if not order or not routes[order[0]].travel_advised:
+        return Recommendation(None, "No route recommended for this departure", order)
+    return Recommendation(routes[order[0]], reason, order)
 
-    candidates = routes
+
+def _best_index(routes: list[RouteRisk], candidates: list[int]) -> tuple[int, str]:
     for step in RANKING_STEPS:
-        best_value = lowest(step, candidates)
-        kept = []
-        dropped = []
-        for route in candidates:
-            gap = step.value(route) - best_value
-            if gap < 1e-9:
-                kept.append(route)
-            else:
-                dropped.append(route)
-        candidates = kept
+        values = {i: step.value(routes[i]) for i in candidates}
+        best = min(values.values())
+        candidates = [i for i, value in values.items() if value - best < 1e-9]
         if len(candidates) == 1:
-            reason = reason_text(step, best_value, lowest(step, dropped))
-            return Recommendation(candidates[0], reason)
+            winner = candidates[0]
+            runner_up = min(value for i, value in values.items() if i != winner)
+            return winner, reason_text(step, best, runner_up)
 
-    return Recommendation(candidates[0], "Same weather risk and drive time as another route")
-
-
-def lowest(step: RankingStep, routes: list[RouteRisk]) -> float:
-    result = step.value(routes[0])
-    for route in routes[1:]:
-        result = min(result, step.value(route))
-    return result
+    return candidates[0], "Same weather risk and drive time as another route"
 
 
 def reason_text(step: RankingStep, best: float, runner_up: float) -> str:

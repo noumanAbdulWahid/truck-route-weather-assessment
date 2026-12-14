@@ -16,7 +16,7 @@ The Django API runs on port 8001. No database setup is needed. Run `docker compo
 
 Enter Cheyenne, WY and Salt Lake City, UT. Pick a future departure, set cargo to 40,001 lb and choose 25-mile checkpoints. Select **Find truck routes**. Results change with traffic and weather.
 
-- **Route cards** show driving time, distance, arrival and miles at risk. Select a card to inspect another route without changing the recommendation.
+- **Route cards** appear in ranked order, with the recommended route first and blocked routes last. Each card shows driving time, distance, arrival and miles at risk. Select a card to inspect another route without changing the recommendation.
 - **Checkpoints** show wind, rain, snow and the reason for each risk level. Sampling intervals are 10, 25 or 50 miles. All times use the origin's time zone.
 - **Heatmap** shows conditions across the corridor at the selected hour, from departure through hour 48. The route line uses each checkpoint's arrival time, so its color can differ from the surrounding map.
 
